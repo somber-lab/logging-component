@@ -1,0 +1,20 @@
+variables:
+    APIKEY_NUGET: $APIKEY_NUGET
+    SOURCE_NUGET_HOSTED: $SOURCE_NUGET_HOSTED
+
+
+build component:
+    image: mcr.microsoft.com/dotnet/sdk:6.0    
+    tags: 
+        - somber-docker
+    script:
+        - dotnet restore
+        - dotnet build -c Release -o out
+        - dotnet test
+        - mkdir package
+        - cp out/*.nupkg package
+        - dotnet nuget push package/*.nupkg -s $SOURCE_NUGET_HOSTED -k $APIKEY_NUGET
+    artifacts:
+        paths:
+            - package
+
